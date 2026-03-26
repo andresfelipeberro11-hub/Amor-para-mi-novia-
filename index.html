@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para ti ❤️</title><style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    flex-direction: column;
+    color: white;
+    font-family: Arial;
+}
+
+button {
+    font-size: 40px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+#mensaje {
+    opacity: 0;
+    margin-top: 20px;
+    font-size: 20px;
+    text-align: center;
+    transition: 2s;
+}
+
+.lirio {
+    position: absolute;
+    font-size: 20px;
+}
+
+</style></head><body><button onclick="iniciar()">🌸</button>
+
+<canvas id="canvas"></canvas>
+
+<div id="mensaje">
+No sabía que era sentirse amado,<br>
+hasta que te conocí y supe que era el amor verdadero.
+</div><!-- AUDIO --><audio id="musica" loop>
+    <source src="turning_page.mp3" type="audio/mpeg">
+</audio><script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let t = 0;
+
+function dibujarArbol(x, y, len, angle, branchWidth) {
+    ctx.beginPath();
+    ctx.save();
+
+    ctx.translate(x, y);
+    ctx.rotate(angle * Math.PI/180);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -len);
+
+    ctx.strokeStyle = "brown";
+    ctx.lineWidth = branchWidth;
+    ctx.stroke();
+
+    if(len < 10) {
+        ctx.restore();
+        return;
+    }
+
+    dibujarArbol(0, -len, len * 0.7, angle + 20, branchWidth * 0.7);
+    dibujarArbol(0, -len, len * 0.7, angle - 20, branchWidth * 0.7);
+
+    ctx.restore();
+}
+
+function dibujar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    dibujarArbol(canvas.width/2, canvas.height, 100 + t, 0, 10);
+    t += 0.5;
+
+    if(t < 40) {
+        requestAnimationFrame(dibujar);
+    } else {
+        crearCorazon();
+    }
+}
+
+function crearCorazon() {
+    for(let i = 0; i < 200; i++) {
+        let x = 16 * Math.pow(Math.sin(i), 3);
+        let y = -(13*Math.cos(i) - 5*Math.cos(2*i) - 2*Math.cos(3*i) - Math.cos(4*i));
+
+        let lirio = document.createElement("div");
+        lirio.className = "lirio";
+        lirio.innerHTML = "🌸";
+
+        lirio.style.left = (canvas.width/2 + x*10) + "px";
+        lirio.style.top = (canvas.height/2 + y*10) + "px";
+
+        document.body.appendChild(lirio);
+    }
+
+    document.getElementById("mensaje").style.opacity = 1;
+}
+
+function iniciar() {
+    document.getElementById("musica").play();
+    dibujar();
+}
+</script></body>
+</html>
